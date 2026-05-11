@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIA Agents — Plataforma GAAS | Tech-Law AI</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light;--pri:#0f172a;--acc:#2563eb;--acc-l:#dbeafe;--ok:#059669;--warn:#d97706;--err:#dc2626;--g50:#f8fafc;--g100:#f1f5f9;--g200:#e2e8f0;--g300:#cbd5e1;--g400:#94a3b8;--g500:#64748b;--g600:#475569;--g700:#334155;--g800:#1e293b;--grad:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#2563eb 100%);--r:12px;--sh:0 1px 2px rgba(0,0,0,.05);--sh2:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--g50);color:var(--pri);line-height:1.6;overflow-x:hidden}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--g200);padding:10px 16px;display:flex;align-items:center;gap:6px;overflow-x:auto}
+.nav-brand{display:inline-flex;align-items:center;margin-right:10px;padding-right:10px;border-right:1px solid var(--g200);flex-shrink:0}
+.nb{padding:5px 12px;border:none;background:transparent;color:var(--g600);font-size:11px;font-weight:500;border-radius:20px;cursor:pointer;white-space:nowrap;transition:all .2s}
+.nb:hover{background:var(--g100);color:var(--pri)}
+.nb.on{background:var(--acc);color:#fff}
+
+/* Hero */
+.hero{background:var(--grad);padding:50px 24px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 50%,rgba(37,99,235,.3) 0%,transparent 50%),radial-gradient(circle at 70% 80%,rgba(5,150,105,.2) 0%,transparent 40%);animation:fl 20s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-20px,-10px) rotate(2deg)}}
+.hero-c{position:relative;z-index:1;max-width:750px;margin:0 auto}
+.hero h1{font-size:30px;font-weight:800;margin-bottom:6px;letter-spacing:-.5px}
+.hero .sub{font-size:15px;opacity:.9;margin-bottom:6px}
+.hero .sub2{font-size:13px;opacity:.7;margin-bottom:18px}
+.badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:5px 14px;border-radius:20px;font-size:11px;font-weight:500}
+.gaas-badge{display:inline-block;background:rgba(5,150,105,.3);border:1px solid rgba(5,150,105,.5);padding:4px 12px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:12px}
+
+/* Sections */
+.sec{display:none;padding:28px 20px;max-width:920px;margin:0 auto;animation:fi .3s ease}
+.sec.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.st{font-size:21px;font-weight:700;margin-bottom:4px;color:var(--pri)}
+.ss{font-size:13px;color:var(--g500);margin-bottom:22px}
+
+/* Cards */
+.c{background:#fff;border-radius:var(--r);padding:22px;box-shadow:var(--sh);border:1px solid var(--g200);margin-bottom:14px;transition:transform .2s,box-shadow .2s}
+.c:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ci{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ci.b{background:var(--acc-l)}.ci.g{background:#d1fae5}.ci.o{background:#fef3c7}.ci.r{background:#fee2e2}.ci.p{background:#ede9fe}.ci.t{background:#e0f2fe}
+.c h3{font-size:14px;font-weight:600}.c p{font-size:12.5px;color:var(--g600);line-height:1.5}
+
+/* KPI */
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px}
+.kc{background:#fff;border-radius:var(--r);padding:18px;text-align:center;border:1px solid var(--g200);box-shadow:var(--sh)}
+.kv{font-size:26px;font-weight:800;color:var(--acc);margin-bottom:3px}
+.kl{font-size:11px;color:var(--g500);font-weight:500}
+
+/* Table */
+.dt{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--g200)}
+.dt th{background:var(--g100);padding:10px 14px;text-align:left;font-weight:600;font-size:11px;color:var(--g600);text-transform:uppercase;letter-spacing:.5px}
+.dt td{padding:10px 14px;border-top:1px solid var(--g100)}
+.dt tr:hover td{background:var(--g50)}
+
+/* Progress */
+.pb{width:100%;height:7px;background:var(--g200);border-radius:4px;overflow:hidden}
+.pf{height:100%;border-radius:4px;transition:width .8s}.pf.h{background:var(--ok)}.pf.m{background:var(--warn)}.pf.l{background:var(--g400)}
+
+/* Chart */
+.cc{background:#fff;border-radius:var(--r);padding:18px;border:1px solid var(--g200);margin-bottom:14px}
+.cc canvas{max-height:280px}
+
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;align-items:flex-start;gap:12px;padding:14px;background:#fff;border-radius:var(--r);border:1px solid var(--g200)}
+.sn{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.step h4{font-size:13px;font-weight:600;margin-bottom:2px}.step p{font-size:11.5px;color:var(--g500)}
+
+/* Timeline */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--g200)}
+.ti{position:relative;margin-bottom:20px;padding:14px 18px;background:#fff;border-radius:var(--r);border:1px solid var(--g200)}
+.ti::before{content:'';position:absolute;left:-22px;top:18px;width:11px;height:11px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:var(--sh)}
+.pt{display:inline-block;background:var(--acc-l);color:var(--acc);font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;margin-bottom:5px}
+.ti h4{font-size:13px;font-weight:600;margin-bottom:3px}.ti p{font-size:11.5px;color:var(--g500)}
+
+/* Tags */
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600}
+.tg{background:#d1fae5;color:#065f46}.tb{background:var(--acc-l);color:#1e40af}.to{background:#fef3c7;color:#92400e}
+.ib{display:inline-flex;align-items:center;gap:4px;background:#fef9c3;border:1px solid #fde047;color:#92400e;font-size:10px;font-weight:600;padding:3px 7px;border-radius:4px;margin-bottom:10px}
+
+/* Arch flow */
+.af{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin:18px 0}
+.ab{padding:9px 14px;background:#fff;border:1px solid var(--g200);border-radius:8px;font-size:11px;font-weight:500;text-align:center;min-width:110px}
+.aa{color:var(--acc);font-size:16px;font-weight:bold}
+
+/* Cost */
+.ch2{background:var(--grad);color:#fff;border-radius:var(--r);padding:22px;text-align:center;margin-bottom:14px}
+.ch2 .am{font-size:34px;font-weight:800;margin-bottom:3px}
+.ch2 .lb{font-size:12px;opacity:.8}
+
+/* Footer */
+.fc{background:var(--grad);color:#fff;text-align:center;padding:36px 24px;margin-top:28px;border-radius:var(--r)}
+.fc h2{font-size:19px;font-weight:700;margin-bottom:10px}.fc p{font-size:12px;opacity:.8;margin-bottom:3px}
+
+/* Grid */
+.bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+
+/* Newsletter special */
+.nl-card{background:linear-gradient(135deg,#059669 0%,#0d9488 100%);color:#fff;border-radius:var(--r);padding:22px;margin-bottom:14px}
+.nl-card h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.nl-card p{font-size:12px;opacity:.9;line-height:1.5}
+
+/* Responsive */
+@media(max-width:600px){.hero h1{font-size:22px}.kg{grid-template-columns:repeat(2,1fr)}.nb{font-size:10px;padding:4px 8px}}
+
+/* Sub-section header */
+.ssh{font-size:14px;font-weight:600;margin:22px 0 12px;color:var(--g700);display:flex;align-items:center;gap:6px}
+.ssh::before{content:'';width:3px;height:16px;background:var(--acc);border-radius:2px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-brand">
+    <svg width="100" height="20" viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg">
+      <text x="0" y="35" font-family="-apple-system,sans-serif" font-size="36" font-weight="800" fill="#162040">Tech-Law</text>
+      <circle cx="168" cy="22" r="16" fill="#4CAF50"/>
+      <text x="168" y="28" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#1a2a1a">&lt;/&gt;</text>
+      <text x="188" y="35" font-family="-apple-system,sans-serif" font-size="36" font-weight="800" fill="#2563eb">AI</text>
+    </svg>
+  </span>
+  <button class="nb on" onclick="go('resumen')">Resumen</button>
+  <button class="nb" onclick="go('diagnostico')">Diagnostico</button>
+  <button class="nb" onclick="go('solucion')">Solucion GAAS</button>
+  <button class="nb" onclick="go('newsletter')">Newsletter</button>
+  <button class="nb" onclick="go('arquitectura')">Arquitectura</button>
+  <button class="nb" onclick="go('automatizacion')">Automatizacion</button>
+  <button class="nb" onclick="go('implementacion')">Implementacion</button>
+  <button class="nb" onclick="go('roi')">Beneficios / ROI</button>
+  <button class="nb" onclick="go('proximos')">Proximos Pasos</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-c">
+    <div style="margin-bottom:16px">
+      <svg width="260" height="52" viewBox="0 0 280 56" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="44" font-family="-apple-system,sans-serif" font-size="46" font-weight="800" fill="#fff">Tech-Law</text>
+        <circle cx="213" cy="28" r="20" fill="url(#gg)"/>
+        <defs><radialGradient id="gg" cx="40%" cy="35%"><stop offset="0%" stop-color="#66BB6A"/><stop offset="100%" stop-color="#2E7D32"/></radialGradient></defs>
+        <text x="213" y="35" text-anchor="middle" font-family="monospace" font-size="20" font-weight="700" fill="#1a2a1a">&lt;/&gt;</text>
+        <text x="238" y="44" font-family="-apple-system,sans-serif" font-size="46" font-weight="800" fill="#93c5fd">AI</text>
+      </svg>
+    </div>
+    <div class="gaas-badge">PROPUESTA TECNICO-COMERCIAL</div>
+    <h1>DIA Agents — Plataforma GAAS</h1>
+    <p class="sub">Agentes IA para Declaraciones de Impacto Ambiental</p>
+    <p class="sub2">+ Newsletter Regulatorio Ambiental</p>
+    <p class="sub2">para Consultora AMBEC</p>
+    <div class="badge">CONFIDENCIAL | Mayo 2026</div>
+  </div>
+</div>
+
+<!-- 1. RESUMEN EJECUTIVO -->
+<div class="sec on" id="resumen">
+  <h2 class="st">1. Resumen Ejecutivo</h2>
+  <p class="ss">Transformacion digital de la consultoria ambiental con IA agentica</p>
+
+  <div class="kg">
+    <div class="kc"><div class="kv">600-1.200</div><div class="kl">HH por DIA actual</div></div>
+    <div class="kc"><div class="kv" style="color:var(--ok)">50-70%</div><div class="kl">Reduccion de HH</div></div>
+    <div class="kc"><div class="kv">9</div><div class="kl">Capitulos Automatizables</div></div>
+    <div class="kc"><div class="kv" style="color:var(--warn)">6.5</div><div class="kl">Semanas Implementacion</div></div>
+  </div>
+
+  <div class="c">
+    <div class="ch"><div class="ci b">&#x1F3AF;</div><h3>El Desafio</h3></div>
+    <p>AMBEC enfrenta un desafio operacional critico: la elaboracion de DIAs consume entre 600 y 1.200 horas-hombre por proyecto, con un alto porcentaje de tareas repetitivas en capitulos normativos y de planificacion territorial.</p>
+  </div>
+
+  <div class="c">
+    <div class="ch"><div class="ci g">&#x1F916;</div><h3>La Solucion: DIA Agents — Plataforma GAAS</h3></div>
+    <div class="gaas-badge" style="background:rgba(5,150,105,.1);border-color:rgba(5,150,105,.3);color:#065f46">GAAS: Agentic as a Service</div>
+    <p>Plataforma GAAS con IA agentica basada en un <strong>Agente Orquestador/Director</strong> que coordina un ecosistema de agentes especializados: Ingesta Documental, Agente Normativo, Agente Documental, Agente QA y Portal Colaborativo.</p>
+  </div>
+
+  <div class="nl-card">
+    <h3>&#x1F4E8; + Newsletter Regulatorio Ambiental</h3>
+    <p>Proyecto independiente: servicio automatizado de monitoreo y comunicacion de cambios legales y regulatorios del sector ambiental, dirigido a los clientes de AMBEC.</p>
+  </div>
+
+  <div class="c">
+    <div class="ch"><div class="ci p">&#x2728;</div><h3>El Resultado</h3></div>
+    <div class="ib">&#x1F4A1; INSIGHT CLAVE</div>
+    <p>Reduccion del 50-70% de HH en capitulos automatizables. <strong>Ahorro de 300-520 HH por proyecto.</strong> Primera consultora ambiental con IA agentica en Chile.</p>
+  </div>
+</div>
+
+<!-- 2. DIAGNOSTICO -->
+<div class="sec" id="diagnostico">
+  <h2 class="st">2. Diagnostico del Proceso Actual</h2>
+  <p class="ss">Mapeo del flujo de trabajo y pain points identificados</p>
+
+  <div class="ssh">2.1 Flujo de Trabajo Actual</div>
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div><h4>Recepcion de Antecedentes</h4><p>Excel, PDFs, KMZ, planos CAD del cliente.</p></div></div>
+    <div class="step"><div class="sn">2</div><div><h4>Organizacion Manual</h4><p>Clasificacion y ordenamiento de documentacion.</p></div></div>
+    <div class="step"><div class="sn">3</div><div><h4>Busqueda Normativa</h4><p>Investigacion en BCN, Ley Chile y SEA.</p></div></div>
+    <div class="step"><div class="sn">4</div><div><h4>Redaccion por Capitulo</h4><p>Consultores especializados redactan cada seccion.</p></div></div>
+    <div class="step"><div class="sn">5</div><div><h4>QA y Compilacion</h4><p>Revision cruzada, consolidacion de versiones.</p></div></div>
+    <div class="step"><div class="sn">6</div><div><h4>Ingreso al SEIA</h4><p>Compilacion final y generacion de la DIA.</p></div></div>
+  </div>
+
+  <div class="ssh">2.2 Pain Points Identificados</div>
+  <div class="c" style="overflow-x:auto">
+    <table class="dt">
+      <thead><tr><th>Problema</th><th>Impacto</th><th>Oportunidad IA</th></tr></thead>
+      <tbody>
+        <tr><td>Busqueda manual de normativa</td><td>40-60 HH por proyecto</td><td><span class="tag tg">Agente BCN/SEA</span></td></tr>
+        <tr><td>Redaccion repetitiva</td><td>80% similar entre proyectos</td><td><span class="tag tg">Generacion auto + IA</span></td></tr>
+        <tr><td>Extraccion manual de datos</td><td>Reingreso Excel/PDF</td><td><span class="tag tb">OCR + parsing</span></td></tr>
+        <tr><td>Control de versiones</td><td>Multiples Word circulando</td><td><span class="tag tb">Plataforma centralizada</span></td></tr>
+        <tr><td>Verificacion de consistencia</td><td>Errores detectados tarde</td><td><span class="tag tg">QA cross-chapter</span></td></tr>
+        <tr><td>Comunicacion regulatoria</td><td>Clientes desinformados</td><td><span class="tag to">Newsletter auto IA</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 3. SOLUCION GAAS -->
+<div class="sec" id="solucion">
+  <h2 class="st">3. Solucion Propuesta</h2>
+  <p class="ss">GAAS: Agentic as a Service — Ecosistema de agentes especializados</p>
+
+  <div class="c" style="border-left:3px solid var(--acc)">
+    <div class="ch"><div class="ci b">&#x1F310;</div><h3>3.1 GAAS: Agentic as a Service</h3></div>
+    <p>DIA Agents es un portal web donde los usuarios de AMBEC interactuan con un ecosistema de agentes de IA especializados. El GAAS actua como la capa de infraestructura agentica que soporta tanto el flujo de trabajo DIA como servicios complementarios como el Newsletter Regulatorio.</p>
+  </div>
+
+  <div class="ssh">3.2 Arquitectura de Agentes</div>
+
+  <div class="c" style="border-left:3px solid var(--err)">
+    <div class="ch"><div class="ci r">&#x1F9E0;</div><h3>3.2.1 Agente Orquestador / Director</h3></div>
+    <div class="ib">CEREBRO CENTRAL</div>
+    <p>Opera como director de orquesta coordinando todos los agentes. Recibe instrucciones del usuario, descompone tareas, asigna roles, gestiona flujo de datos, monitorea progreso, resuelve conflictos y decide cuando escalar a revision humana. Construido sobre <strong>Claude Agent SDK + MCP</strong>.</p>
+  </div>
+
+  <div class="c">
+    <div class="ch"><div class="ci b">&#x1F4E5;</div><h3>3.2.2 Modulo de Ingesta Documental</h3></div>
+    <p>Portal de carga: formularios Excel, PDFs de estudios tecnicos, archivos KMZ/KML georeferenciados, planos CAD, antecedentes legales. Extrae datos con OCR avanzado (Textract/PDFPlumber) y puebla la base de conocimiento.</p>
+  </div>
+
+  <div class="c">
+    <div class="ch"><div class="ci g">&#x2696;&#xFE0F;</div><h3>3.2.3 Agente Normativo</h3></div>
+    <span class="tag tg">Caps. 3, 4, 5, 10</span>
+    <p style="margin-top:6px">Especializado en legislacion ambiental chilena. Conecta a BCN, SEA y bases regulatorias. Identifica normativa aplicable, cruza con instrumentos territoriales (PROT, PRDU, PRC) y analiza politicas estrategicas.</p>
+  </div>
+
+  <div class="c">
+    <div class="ch"><div class="ci o">&#x1F4DD;</div><h3>3.2.4 Agente Documental</h3></div>
+    <span class="tag to">Caps. 6, 8, 9, 13, 14</span>
+    <p style="margin-top:6px">Generacion con plantillas inteligentes: borradores de negociacion (Cap 6), planes de seguimiento (Cap 8), compromiso (Cap 9), firma (Cap 13) y resumen ejecutivo de 20 pags (Cap 14).</p>
+  </div>
+
+  <div class="c">
+    <div class="ch"><div class="ci p">&#x1F50D;</div><h3>3.2.5 Agente de Calidad (QA Cross-Chapter)</h3></div>
+    <p>Verifica coherencia de datos del titular, valida normas del Cap 3, detecta contradicciones en fechas, superficies, potencias y coordenadas. Genera reporte de inconsistencias.</p>
+  </div>
+
+  <div class="c">
+    <div class="ch"><div class="ci t">&#x1F4BB;</div><h3>3.2.6 Portal Colaborativo</h3></div>
+    <p>Dashboard de proyectos, editor con control de versiones, workflow de revision y aprobacion por capitulo, exportacion Word/PDF compatible SEIA.</p>
+  </div>
+</div>
+
+<!-- 4. NEWSLETTER -->
+<div class="sec" id="newsletter">
+  <h2 class="st">4. Newsletter Regulatorio Ambiental</h2>
+  <p class="ss">Proyecto independiente de monitoreo y comunicacion regulatoria</p>
+
+  <div class="nl-card">
+    <h3>&#x1F4E8; Descripcion</h3>
+    <p>Servicio automatizado de monitoreo y comunicacion de cambios legales y regulatorios en el sector ambiental. Opera como un agente IA independiente conectado a fuentes publicas que genera contenido informativo de alto valor para clientes de AMBEC.</p>
+  </div>
+
+  <div class="ssh">4.2 Fuentes de Datos</div>
+  <div class="c" style="overflow-x:auto">
+    <table class="dt">
+      <thead><tr><th>Fuente</th><th>Tipo de Informacion</th></tr></thead>
+      <tbody>
+        <tr><td><strong>BCN / Ley Chile</strong></td><td>Nuevas leyes, decretos, modificaciones normativas ambientales</td></tr>
+        <tr><td><strong>SEA</strong></td><td>Resoluciones, guias, pronunciamientos del SEIA</td></tr>
+        <tr><td><strong>SMA</strong></td><td>Sanciones, fiscalizaciones, programas de cumplimiento</td></tr>
+        <tr><td><strong>CONAF</strong></td><td>Regulaciones forestales, areas protegidas, SNASPE</td></tr>
+        <tr><td><strong>CMF</strong></td><td>Regulacion ESG, reportes de sostenibilidad</td></tr>
+        <tr><td><strong>DGA</strong></td><td>Derechos de agua, resoluciones hidricas</td></tr>
+        <tr><td><strong>SEC</strong></td><td>Normativa electrica, concesiones energeticas</td></tr>
+        <tr><td><strong>SISS</strong></td><td>Regulacion sanitaria, aguas servidas</td></tr>
+        <tr><td><strong>Google Noticias</strong></td><td>Noticias del sector ambiental y energetico chileno</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ssh">4.3 Canales de Distribucion</div>
+  <div class="bg">
+    <div class="c"><div class="ch"><div class="ci b">&#x1F310;</div><h3>Minisitio Web</h3></div><p>Widget o seccion dedicada en la pagina de AMBEC.</p></div>
+    <div class="c"><div class="ch"><div class="ci o">&#x2709;&#xFE0F;</div><h3>Email Periodico</h3></div><p>Envio semanal/quincenal a clientes suscritos.</p></div>
+    <div class="c"><div class="ch"><div class="ci g">&#x1F4F1;</div><h3>WhatsApp Business</h3></div><p>Alertas urgentes de cambios regulatorios via API.</p></div>
+  </div>
+
+  <div class="ssh">4.4 Flujo del Agente Newsletter</div>
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div><h4>Escaneo Diario</h4><p>El agente IA escanea las fuentes publicas configuradas.</p></div></div>
+    <div class="step"><div class="sn">2</div><div><h4>Clasificacion</h4><p>Clasifica y prioriza novedades segun relevancia sectorial.</p></div></div>
+    <div class="step"><div class="sn">3</div><div><h4>Generacion</h4><p>Genera resumenes ejecutivos en lenguaje accesible.</p></div></div>
+    <div class="step"><div class="sn">4</div><div><h4>Publicacion</h4><p>Publica automaticamente en el minisitio web de AMBEC.</p></div></div>
+    <div class="step"><div class="sn">5</div><div><h4>Distribucion</h4><p>Envia via email y/o WhatsApp segun preferencia del suscriptor.</p></div></div>
+  </div>
+</div>
+
+<!-- 5. ARQUITECTURA -->
+<div class="sec" id="arquitectura">
+  <h2 class="st">5. Arquitectura Tecnica</h2>
+  <p class="ss">Stack tecnologico, flujo del Orquestador e integraciones</p>
+
+  <div class="ssh">5.1 Stack Tecnologico</div>
+  <div class="c" style="overflow-x:auto">
+    <table class="dt">
+      <thead><tr><th>Capa</th><th>Tecnologia</th><th>Justificacion</th></tr></thead>
+      <tbody>
+        <tr><td>Frontend / GAAS</td><td>Next.js + React + Tailwind</td><td>SSR, UI moderna y responsive</td></tr>
+        <tr><td>Backend API</td><td>Python (FastAPI)</td><td>Ecosistema ML/NLP, async nativo</td></tr>
+        <tr><td>IA / LLM</td><td><strong>Claude API (Anthropic)</strong></td><td>Razonamiento largo, tool use, 200K context</td></tr>
+        <tr><td>Orquestador</td><td>Claude Agent SDK + MCP</td><td>Coordinacion multi-agente, memoria</td></tr>
+        <tr><td>OCR / Doc</td><td>Textract / PDFPlumber</td><td>Extraccion de tablas y texto</td></tr>
+        <tr><td>Base de Datos</td><td>PostgreSQL + pgvector</td><td>Datos estructurados + embeddings RAG</td></tr>
+        <tr><td>Newsletter</td><td>Scrapy + WhatsApp API + SMTP</td><td>Scraping + distribucion multicanal</td></tr>
+        <tr><td>Infra</td><td>AWS/GCP + Docker</td><td>Escalabilidad, despliegue reproducible</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ssh">5.2 Flujo de Datos — Agente Orquestador</div>
+  <div class="af">
+    <div class="ab" style="background:var(--acc-l)">&#x1F464; Usuario<br><small>Crea proyecto en GAAS</small></div>
+    <span class="aa">&#x2192;</span>
+    <div class="ab" style="background:#fee2e2">&#x1F9E0; Orquestador<br><small>Descompone tareas</small></div>
+    <span class="aa">&#x2192;</span>
+    <div class="ab">&#x1F4E5; Ingesta<br><small>OCR + Parsing</small></div>
+    <span class="aa">&#x2192;</span>
+    <div class="ab">&#x1F4BE; Base Conocimiento<br><small>PostgreSQL + RAG</small></div>
+    <span class="aa">&#x2192;</span>
+    <div class="ab" style="background:#d1fae5">&#x1F916; Agentes IA<br><small>Normativo + Documental</small></div>
+    <span class="aa">&#x2192;</span>
+    <div class="ab" style="background:#ede9fe">&#x2705; QA<br><small>Cross-Chapter</small></div>
+    <span class="aa">&#x2192;</span>
+    <div class="ab" style="background:#fef3c7">&#x1F469;&#x200D;&#x1F4BB; Portal<br><small>Revision + SEIA</small></div>
+  </div>
+
+  <div class="ssh">5.3 Integraciones con Fuentes Publicas</div>
+  <div class="c" style="overflow-x:auto">
+    <table class="dt">
+      <thead><tr><th>Fuente</th><th>Datos</th><th>Uso</th></tr></thead>
+      <tbody>
+        <tr><td>BCN / Ley Chile</td><td>Leyes, decretos, normas</td><td>DIA Cap 3 + Newsletter</td></tr>
+        <tr><td>SEA / SEIA</td><td>RCAs, tipologias, PAS</td><td>DIA Cap 2, 3 + Newsletter</td></tr>
+        <tr><td>SMA</td><td>Sanciones, fiscalizaciones</td><td>Newsletter</td></tr>
+        <tr><td>CONAF / SAG</td><td>Formaciones xerofiticas, fauna</td><td>DIA Cap 2 + Newsletter</td></tr>
+        <tr><td>DGA</td><td>Derechos de agua, cauces</td><td>DIA Cap 2 + Newsletter</td></tr>
+        <tr><td>SEC / CMF / SISS</td><td>Electrica, ESG, sanitaria</td><td>Newsletter</td></tr>
+        <tr><td>Google Noticias</td><td>Noticias sector ambiental</td><td>Newsletter</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 6. AUTOMATIZACION -->
+<div class="sec" id="automatizacion">
+  <h2 class="st">6. Automatizacion por Capitulo DIA</h2>
+  <p class="ss">Detalle de nivel de automatizacion por grupo</p>
+
+  <div class="cc"><canvas id="chAuto"></canvas></div>
+
+  <div class="ssh">6.1 Alta Automatizacion (75-95%)</div>
+
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:12px">Cap. 3 — Normativa Ambiental</h3><span class="tag tg">90%</span></div><div class="pb"><div class="pf h" style="width:90%"></div></div><p style="margin-top:6px">Identifica leyes, decretos y normas. Verifica vigencia en BCN/Ley Chile.</p></div>
+
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:12px">Cap. 4 — PPP Regionales y Comunales</h3><span class="tag tg">80%</span></div><div class="pb"><div class="pf h" style="width:80%"></div></div><p style="margin-top:6px">Cruza ubicacion con PROT, PRDU, PRC.</p></div>
+
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:12px">Cap. 5 — Politicas Estrategicas</h3><span class="tag tg">80%</span></div><div class="pb"><div class="pf h" style="width:80%"></div></div><p style="margin-top:6px">Analiza compatibilidad con politicas nacionales.</p></div>
+
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:12px">Cap. 9 — Compromiso de Evaluacion</h3><span class="tag tg">95%</span></div><div class="pb"><div class="pf h" style="width:95%"></div></div><p style="margin-top:6px">Altamente estandarizado. Solo requiere datos del titular.</p></div>
+
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:12px">Cap. 10 — Fichas Resumen</h3><span class="tag tg">90%</span></div><div class="pb"><div class="pf h" style="width:90%"></div></div><p style="margin-top:6px">Agregacion automatica en formato tabular SEIA.</p></div>
+
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:12px">Cap. 13 — Firma de la Declaracion</h3><span class="tag tg">95%</span></div><div class="pb"><div class="pf h" style="width:95%"></div></div><p style="margin-top:6px">Documento formal con datos del representante legal.</p></div>
+
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:12px">Cap. 14 — Resumen Ejecutivo</h3><span class="tag tb">75%</span></div><div class="pb"><div class="pf m" style="width:75%"></div></div><p style="margin-top:6px">Sintesis de 20 paginas. Requiere supervision humana.</p></div>
+
+  <div class="ssh">6.2 Automatizacion Media (60-70%)</div>
+
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:12px">Cap. 6 — Negociaciones Previas</h3><span class="tag to">70%</span></div><div class="pb"><div class="pf m" style="width:70%"></div></div><p style="margin-top:6px">Genera capitulo estandar o estructura informacion de negociaciones.</p></div>
+
+  <div class="c"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="font-size:12px">Cap. 8 — Plan de Seguimiento</h3><span class="tag to">65%</span></div><div class="pb"><div class="pf m" style="width:65%"></div></div><p style="margin-top:6px">Mapea variables ambientales a planes de monitoreo.</p></div>
+
+  <div class="ssh">6.3 Capitulos Asistidos por IA (20-30%)</div>
+  <div class="c" style="border-left:3px solid var(--g400)">
+    <p>Capitulos 1, 2, 7, 11 y 12 requieren analisis tecnico especializado. La plataforma asiste con extraccion de datos y plantillas, pero la redaccion principal la realiza el consultor.</p>
+  </div>
+</div>
+
+<!-- 7. IMPLEMENTACION -->
+<div class="sec" id="implementacion">
+  <h2 class="st">7. Plan de Implementacion</h2>
+  <p class="ss">Sprint intensivo de 6,5 semanas con entregas incrementales</p>
+
+  <div class="tl">
+    <div class="ti"><span class="pt">Fase 1 — Semana 1</span><h4>Discovery</h4><p>Levantamiento de procesos AMBEC, diseno UX/UI del GAAS, arquitectura del Orquestador.</p></div>
+    <div class="ti"><span class="pt">Fase 2 — Semana 2-3</span><h4>Core DIA Agents</h4><p>GAAS portal + Orquestador + Ingesta + Agente Normativo (Cap 3-4-5).</p></div>
+    <div class="ti"><span class="pt">Fase 3 — Semana 4-5</span><h4>Agentes Especializados</h4><p>Agente Documental (Cap 6,8,9,13,14) + QA + Portal Colaborativo.</p></div>
+    <div class="ti"><span class="pt">Fase 4 — Semana 5-6</span><h4>Newsletter Regulatorio</h4><p>Agente scraper + minisitio + integracion email/WhatsApp.</p></div>
+    <div class="ti"><span class="pt">Fase 5 — Sem 6-6.5</span><h4>Piloto y Go-Live</h4><p>Prueba con DIA real (BESS Huanil), ajustes, capacitacion equipo AMBEC.</p></div>
+  </div>
+
+  <div class="cc" style="margin-top:20px"><canvas id="chGantt"></canvas></div>
+</div>
+
+<!-- 8. BENEFICIOS / ROI -->
+<div class="sec" id="roi">
+  <h2 class="st">8. Beneficios Esperados / ROI USD</h2>
+  <p class="ss">Retorno de inversion y beneficios cualitativos</p>
+
+  <div class="kg">
+    <div class="kc"><div class="kv">300-520</div><div class="kl">HH Ahorradas / Proyecto</div></div>
+    <div class="kc"><div class="kv" style="color:var(--ok)">$10K USD</div><div class="kl">Ahorro Promedio / DIA</div></div>
+    <div class="kc"><div class="kv" style="color:var(--ok)">$100K USD</div><div class="kl">Ahorro Anual (10 DIAs)</div></div>
+    <div class="kc"><div class="kv" style="color:var(--warn)">3 meses</div><div class="kl">Payback Period</div></div>
+  </div>
+
+  <div class="c">
+    <div class="ib">&#x1F4A1; ROI PRIMER ANO</div>
+    <h3 style="font-size:15px;margin-bottom:6px">128% — 200%</h3>
+    <p>Sobre inversion total, con supuesto de 4-7 proyectos DIA/ano y costo promedio de consultor de $45-65 USD/hora.</p>
+  </div>
+
+  <div class="cc"><canvas id="chROI"></canvas></div>
+
+  <div class="ssh">Beneficios Cualitativos</div>
+  <div class="bg">
+    <div class="c"><div class="ch"><div class="ci g">&#x26A1;</div><h3>Time-to-Market</h3></div><p>De 3-4 meses a 4-6 semanas por DIA.</p></div>
+    <div class="c"><div class="ch"><div class="ci b">&#x2705;</div><h3>Consistencia Documental</h3></div><p>Eliminacion de errores cross-chapter.</p></div>
+    <div class="c"><div class="ch"><div class="ci o">&#x1F4C8;</div><h3>Escalabilidad</h3></div><p>Mas proyectos sin mas consultores.</p></div>
+    <div class="c"><div class="ch"><div class="ci p">&#x1F3C6;</div><h3>Ventaja Competitiva</h3></div><p>Primera consultora con IA agentica en Chile.</p></div>
+    <div class="c"><div class="ch"><div class="ci t">&#x1F465;</div><h3>Retencion de Talento</h3></div><p>Consultores en trabajo de alto valor.</p></div>
+    <div class="c"><div class="ch"><div class="ci g">&#x1F4E8;</div><h3>Fidelizacion de Clientes</h3></div><p>Newsletter mantiene clientes informados y vinculados.</p></div>
+    <div class="c"><div class="ch"><div class="ci b">&#x1F30D;</div><h3>Posicionamiento de Marca</h3></div><p>AMBEC como referente en innovacion ambiental.</p></div>
+  </div>
+</div>
+
+<!-- 10. PROXIMOS PASOS -->
+<div class="sec" id="proximos">
+  <h2 class="st">10. Proximos Pasos</h2>
+  <p class="ss">Hoja de ruta para iniciar el proyecto</p>
+
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div><h4>Reunion de Validacion</h4><p>Presentacion de esta propuesta al equipo directivo de AMBEC.</p></div></div>
+    <div class="step"><div class="sn">2</div><div><h4>Workshop de Discovery</h4><p>Sesion de trabajo con consultores para mapear procesos y definir reglas del Orquestador.</p></div></div>
+    <div class="step"><div class="sn">3</div><div><h4>Propuesta Definitiva</h4><p>Ajuste de alcance basado en hallazgos del Discovery.</p></div></div>
+    <div class="step"><div class="sn">4</div><div><h4>Kick-off</h4><p>Inicio del desarrollo — Semana 1 del sprint de 6,5 semanas.</p></div></div>
+  </div>
+
+  <div class="fc" style="margin-top:28px">
+    <div style="margin-bottom:14px">
+      <svg width="200" height="40" viewBox="0 0 280 56" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="44" font-family="-apple-system,sans-serif" font-size="46" font-weight="800" fill="#fff">Tech-Law</text>
+        <circle cx="213" cy="28" r="20" fill="url(#gg2)"/>
+        <defs><radialGradient id="gg2" cx="40%" cy="35%"><stop offset="0%" stop-color="#66BB6A"/><stop offset="100%" stop-color="#2E7D32"/></radialGradient></defs>
+        <text x="213" y="35" text-anchor="middle" font-family="monospace" font-size="20" font-weight="700" fill="#1a2a1a">&lt;/&gt;</text>
+        <text x="238" y="44" font-family="-apple-system,sans-serif" font-size="46" font-weight="800" fill="#93c5fd">AI</text>
+      </svg>
+    </div>
+    <h2>Construyamos Juntos el Futuro de la Consultoria Ambiental</h2>
+    <p style="margin-top:10px">Consultoria de Transformacion Digital, IA y Automatizacion</p>
+    <p>gonzalo.alvarez@tech-law.ai | www.tech-law.ai | david.rodriguez@tech-law.ai</p>
+    <p style="margin-top:14px;font-size:10px;opacity:.5">Confidencial — Preparado exclusivamente para Consultora AMBEC | Mayo 2026</p>
+  </div>
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  event.target.classList.add('on');
+  initC(id);
+}
+let ch={};
+function initC(s){
+  if(s==='automatizacion'&&!ch.a){
+    ch.a=new Chart(document.getElementById('chAuto'),{type:'bar',data:{labels:['Cap 3','Cap 4','Cap 5','Cap 6','Cap 8','Cap 9','Cap 10','Cap 13','Cap 14'],datasets:[{label:'% Automatizacion',data:[90,80,80,70,65,95,90,95,75],backgroundColor:['#059669','#059669','#059669','#d97706','#d97706','#059669','#059669','#059669','#2563eb'],borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:false},title:{display:true,text:'Nivel de Automatizacion por Capitulo (%)',font:{size:13}}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}});
+  }
+  if(s==='implementacion'&&!ch.g){
+    ch.g=new Chart(document.getElementById('chGantt'),{type:'bar',data:{labels:['F1: Discovery','F2: Core Agents','F3: Ag. Especializados','F4: Newsletter','F5: Piloto + Go-Live'],datasets:[{label:'Semanas',data:[1,2,2,1,0.5],backgroundColor:['#2563eb','#059669','#d97706','#0d9488','#dc2626'],borderRadius:6}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false},title:{display:true,text:'Duracion por Fase (semanas)',font:{size:13}}},scales:{x:{beginAtZero:true,max:3,title:{display:true,text:'Semanas'}}}}});
+  }
+  if(s==='roi'&&!ch.r){
+    ch.r=new Chart(document.getElementById('chROI'),{type:'line',data:{labels:['Mes 0','Mes 3','Mes 6','Mes 9','Mes 12'],datasets:[{label:'Inversion (USD)',data:[13000,13000,13000,13000,13000],borderColor:'#dc2626',borderDash:[5,5],fill:false,tension:0},{label:'Ahorro Conservador (4 DIAs/ano)',data:[0,10000,20000,30000,40000],borderColor:'#d97706',backgroundColor:'rgba(217,119,6,.1)',fill:true,tension:.3},{label:'Ahorro Optimista (7 DIAs/ano)',data:[0,17500,35000,52500,70000],borderColor:'#059669',backgroundColor:'rgba(5,150,105,.1)',fill:true,tension:.3}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10}}},title:{display:true,text:'Proyeccion ROI a 12 Meses (USD)',font:{size:13}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'$'+v/1000+'K'}}}}});
+  }
+}
+</script>
+</body>
+</html>
